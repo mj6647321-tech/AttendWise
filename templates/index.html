@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendWise Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+header { background: #123b49; color: white; padding: 22px 35px; }
+header h1 { margin: 0 0 6px; }
+header p { margin: 0; color: #cbd5e1; }
+main { max-width: 1250px; margin: auto; padding: 25px; }
+.dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 25px; }
+.card { background: white; padding: 24px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 20px; }
+.dashboard .card { margin-bottom: 0; }
+.dashboard h2 { color: #123b49; font-size: 32px; margin: 10px 0; }
+.layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+label { display: block; font-weight: bold; font-size: 14px; margin-bottom: 6px; }
+input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; background: white; }
+input[type="checkbox"] { width: auto; }
+button { background: #147d83; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.primary-button { width: 100%; margin-top: 15px; }
+.risk { font-size: 30px; font-weight: bold; padding: 15px; border-radius: 6px; text-align: center; }
+.HIGH { background: #fee2e2; color: #b91c1c; }
+.MEDIUM { background: #fef3c7; color: #92400e; }
+.LOW { background: #dcfce7; color: #166534; }
+.UNASSESSED { background: #e2e8f0; color: #475569; }
+.muted { color: #64748b; font-size: 14px; }
+.table-container { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+th { background: #123b49; color: white; }
+footer { text-align: center; padding: 20px; color: #64748b; }
+@media (max-width: 750px) { .layout, .dashboard, .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>AttendWise</h1><p>Intelligent Appointment Risk Management</p></header>
+<main>
+<h2>Appointment Dashboard</h2>
+<p class="muted">OpenEMR workflow simulation | Academic prototype — sample data only</p>
+<section class="dashboard">
+    <div class="card">Total Appointments<h2 id="total">0</h2></div>
+    <div class="card">High Risk Appointments<h2 id="highRisk">0</h2></div>
+    <div class="card">Pending Flagged Reviews<h2 id="reviewCount">0</h2></div>
+</section>
+<section class="layout">
+    <div class="card">
+        <h2>New Appointment</h2>
+        <form id="appointmentForm">
+            <div class="form-grid">
+                <div><label for="Age">Patient Age</label><input id="Age" type="number" min="0" max="120" value="28" required></div>
+                <div><label for="LeadDays">Booking Lead Days</label><input id="LeadDays" type="number" min="0" value="20" required></div>
+                <div><label for="Weekday">Appointment Weekday</label><select id="Weekday">
+                    <option value="0">Monday</option><option value="1">Tuesday</option><option value="2" selected>Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+                </select></div>
+                <div><label for="BookingHour">Booking Hour (0–23)</label><input id="BookingHour" type="number" min="0" max="23" value="10" required></div>
+                <div><label for="PriorAppointments">Previous Appointments</label><input id="PriorAppointments" type="number" min="0" value="5" required></div>
+                <div><label for="PriorNoShows">Previous No-Shows</label><input id="PriorNoShows" type="number" min="0" value="2" required></div>
+                <div><label for="Scholarship">Welfare Programme</label><select id="Scholarship"><option value="0">No</option><option value="1">Yes</option></select></div>
+            </div>
+            <br><label><input type="checkbox" id="ai_enabled" checked> Enable AI Prediction</label>
+            <button id="submitButton" class="primary-button" type="submit">Book and Assess Appointment</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Risk Assessment</h2>
+        <div id="risk" class="risk UNASSESSED">Awaiting Prediction</div>
+        <p>Appointment ID: <strong id="appointmentId">—</strong></p>
+        <p>No-show probability: <strong id="probability">—</strong></p>
+        <p>Prediction source: <strong id="source">—</strong></p>
+        <p>Policy confidence: <strong id="confidence">—</strong></p>
+        <p>Model version: <strong id="version">—</strong></p>
+        <p>Response time: <strong id="latency">—</strong></p>
+        <p>Human review: <strong id="review">—</strong></p>
+        <p>Appointment status: <strong id="status">—</strong></p>
+        <p>Recommendation: <strong id="recommendation">—</strong></p>
+        <p>Fallback reason: <strong id="fallback">—</strong></p>
+        <p id="message" role="status"></p>
+        <p class="muted">All outreach decisions remain with clinic staff. AI cannot automatically cancel appointments.</p>
+    </div>
+</section>
+<section class="card">
+    <h2>Human Review</h2>
+    <p class="muted">Review, accept, correct or reject risk assessments. Original predictions are preserved. Decisions are recorded under the demo staff identity.</p>
+    <div class="form-grid">
+        <div><label for="reviewAppointment">Appointment to Review</label><select id="reviewAppointment"></select></div>
+        <div><label for="reviewDecision">Review Decision</label><select id="reviewDecision"><option value="ACCEPT">Accept</option><option value="CORRECT">Correct</option><option value="REJECT">Reject</option></select></div>
+        <div><label for="correctedRisk">Corrected Risk (if correcting)</label><select id="correctedRisk" disabled><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option></select></div>
+    </div><br>
+    <button id="reviewButton" type="button" onclick="submitReview()">Save Review Decision</button>
+    <p id="reviewMessage" role="status"></p>
+</section>
+<section class="card">
+    <h2>Appointment History</h2>
+    <div class="table-container"><table><thead><tr><th>ID</th><th>Original Risk Level</th><th>Probability</th><th>Source</th><th>Human Review</th><th>Status</th></tr></thead><tbody id="appointmentTable"></tbody></table></div>
+</section>
+<section class="card">
+    <h2>Inference Logs</h2>
+    <div class="table-container"><table><thead><tr><th>Appointment ID</th><th>Source</th><th>Model</th><th>Latency</th><th>Fallback Reason</th></tr></thead><tbody id="logTable"></tbody></table></div>
+</section>
+</main>
+<footer>AttendWise | Software Construction and Development</footer>
+<script>
+function show(id, value) { document.getElementById(id).textContent = value; }
+function formatProbability(value) { return value == null ? "Not available" : (value * 100).toFixed(2) + "%"; }
+function addRow(table, values) {
+    const row = table.insertRow();
+    values.forEach(value => { const cell = row.insertCell(); cell.textContent = value ?? "—"; });
+}
+function loadReviewOptions(data) {
+    const select = document.getElementById("reviewAppointment");
+    select.replaceChildren();
+    data.filter(item => item.score_id && item.risk_level !== "UNASSESSED" && !item.review_decision).forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.score_id;
+        option.textContent = "Appointment #" + item.appointment_id + " - " + item.risk_level + " (" + item.source + ")";
+        select.appendChild(option);
+    });
+    if (!select.options.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No assessment available for review";
+        select.appendChild(option);
+    }
+    document.getElementById("reviewButton").disabled = !select.value;
+}
+document.getElementById("reviewDecision").addEventListener("change", function() {
+    document.getElementById("correctedRisk").disabled = this.value !== "CORRECT";
+});
+async function submitReview() {
+    const scoreId = Number(document.getElementById("reviewAppointment").value);
+    if (!scoreId) { show("reviewMessage", "No assessment available for review"); return; }
+    const button = document.getElementById("reviewButton");
+    button.disabled = true;
+    const data = {score_id: scoreId, decision: document.getElementById("reviewDecision").value, corrected_risk: document.getElementById("correctedRisk").value};
+    try {
+        const response = await fetch("/api/review", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Review failed");
+        show("reviewMessage", result.message);
+        await loadAppointments();
+    } catch (error) { show("reviewMessage", error.message); }
+    finally { button.disabled = !document.getElementById("reviewAppointment").value; }
+}
+function reviewLabel(item) {
+    if (item.review_decision === "CORRECT") return "CORRECT → " + JSON.parse(item.review_notes).corrected_risk;
+    if (item.review_decision) return item.review_decision;
+    return item.human_review ? "Required" : "Not flagged";
+}
+async function loadAppointments() {
+    const response = await fetch("/api/appointments");
+    const data = await response.json();
+    if (!response.ok) throw new Error("Could not load appointments");
+    show("total", data.length);
+    loadReviewOptions(data);
+    show("highRisk", data.filter(item => item.risk_level === "HIGH").length);
+    show("reviewCount", data.filter(item => item.human_review && !item.review_decision).length);
+    const table = document.getElementById("appointmentTable");
+    table.replaceChildren();
+    data.forEach(item => addRow(table, [item.appointment_id, item.risk_level, formatProbability(item.probability), item.source, reviewLabel(item), item.status]));
+}
+async function loadLogs() {
+    const response = await fetch("/api/logs");
+    const data = await response.json();
+    if (!response.ok) throw new Error("Could not load inference logs");
+    const table = document.getElementById("logTable");
+    table.replaceChildren();
+    data.forEach(item => addRow(table, [item.appointment_id, item.event, item.model_version, item.latency_ms + " ms", item.fallback_reason || "None"]));
+}
+document.getElementById("appointmentForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const fields = ["Age", "LeadDays", "Weekday", "BookingHour", "PriorAppointments", "PriorNoShows", "Scholarship"];
+    const data = {};
+    fields.forEach(field => { data[field] = Number(document.getElementById(field).value); });
+    data.ai_enabled = document.getElementById("ai_enabled").checked;
+    const button = document.getElementById("submitButton");
+    button.disabled = true;
+    show("message", "Processing appointment...");
+    try {
+        const response = await fetch("/api/predict", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Request failed");
+        document.getElementById("risk").className = "risk " + result.risk_level;
+        show("risk", result.risk_level);
+        show("appointmentId", result.appointment_id);
+        show("probability", formatProbability(result.probability));
+        show("source", result.source);
+        show("confidence", result.confidence);
+        show("version", result.model_version || "N/A");
+        show("latency", result.latency_ms + " ms");
+        show("review", result.human_review ? "Required" : "Not flagged");
+        show("status", result.appointment_status);
+        show("recommendation", result.recommendation);
+        show("fallback", result.fallback_reason || "None");
+        show("message", "Appointment saved successfully.");
+        await loadAppointments();
+        await loadLogs();
+    } catch (error) { show("message", error.message); }
+    finally { button.disabled = false; }
+});
+loadAppointments().catch(error => show("message", error.message));
+loadLogs().catch(error => show("message", error.message));
+</script>
+</body>
+</html>
