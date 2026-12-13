@@ -1,0 +1,21 @@
+split,group,records,actual_no_shows,false_positives,false_negatives
+Walk-forward pooled,Same-day,23929,1203,106,1168
+Walk-forward pooled,Lead time 1–6 days,14839,3604,1137,3128
+Walk-forward pooled,Lead time 7–13 days,5589,1717,978,1166
+Walk-forward pooled,Lead time 14+ days,1679,613,276,430
+Walk-forward pooled,No prior appointments,32112,5014,1302,4277
+Walk-forward pooled,5+ prior appointments,1488,167,95,130
+Walk-forward pooled,Age 0–17,11486,1862,649,1572
+Walk-forward pooled,Age 18–35,10744,1943,1204,1235
+Walk-forward pooled,Age 36–59,15038,2242,479,2025
+Walk-forward pooled,Age 60+,8768,1090,165,1060
+Final holdout,Same-day,13580,557,69,486
+Final holdout,Lead time 1–6 days,7545,1700,236,1597
+Final holdout,Lead time 7–13 days,1754,440,235,331
+Final holdout,Lead time 14+ days,86,21,29,6
+Final holdout,No prior appointments,10611,1156,146,1092
+Final holdout,5+ prior appointments,2154,337,148,229
+Final holdout,Age 0–17,5773,748,182,622
+Final holdout,Age 18–35,5053,666,229,559
+Final holdout,Age 36–59,7609,840,132,786
+Final holdout,Age 60+,4530,464,26,453

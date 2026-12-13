@@ -1,0 +1,4 @@
+model,bytes
+Deployed AI artifact,286528.0
+Evaluation holdout AI artifact (serialized in memory),305944.0
+Traditional (no model artifact),

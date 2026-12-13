@@ -6,8 +6,7 @@ from storage.database import (
     get_appointments,
     get_logs,
     initialize_database,
-    save_appointment,
-    save_assessment,
+    save_booking,
     save_review,
 )
 
@@ -30,9 +29,8 @@ def predict():
         return jsonify({"error": "ai_enabled must be true or false"}), 400
     try:
         data = validate_input(payload)
-        appointment_id = save_appointment(data)
         result = assess_appointment(data, ai_enabled=ai_enabled)
-        score_id = save_assessment(appointment_id, result)
+        appointment_id, score_id = save_booking(data, result)
         result["appointment_id"] = appointment_id
         result["score_id"] = score_id
         return jsonify(result)

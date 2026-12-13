@@ -1,9 +1,13 @@
 import pandas as pd
-from preprocess import load_data
+
+if __package__:
+    from .preprocess import load_data
+else:
+    from preprocess import load_data
 
 
-def prepare_features():
-    df = load_data()
+def prepare_features(dataset_path=None):
+    df = load_data() if dataset_path is None else load_data(dataset_path)
 
     df["VisitDate"] = df["AppointmentDay"].dt.normalize()
     df["BookingDate"] = df["ScheduledDay"].dt.normalize()

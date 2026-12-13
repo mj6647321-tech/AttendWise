@@ -5,8 +5,8 @@ import pandas as pd
 BASE_DIR = Path(__file__).resolve().parents[1]
 
 
-def load_data():
-    df = pd.read_csv(BASE_DIR / "data/KaggleV2-May-2016.csv")
+def load_data(dataset_path=BASE_DIR / "data/KaggleV2-May-2016.csv"):
+    df = pd.read_csv(dataset_path)
 
     print("Original dataset shape:", df.shape)
 

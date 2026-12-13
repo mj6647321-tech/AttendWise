@@ -69,9 +69,10 @@ def assess_appointment(data, ai_enabled=True, adapter=None, timeout_ms=300):
 
     start = time.perf_counter()
 
-    future = executor.submit(predict_with_ai, data, adapter)
+    future = None
 
     try:
+        future = executor.submit(predict_with_ai, data, adapter)
         result = future.result(timeout=timeout_ms / 1000)
 
         validate_output(result)
@@ -97,6 +98,9 @@ def assess_appointment(data, ai_enabled=True, adapter=None, timeout_ms=300):
         return result
 
     except TimeoutError:
+        if future is None:
+            elapsed = (time.perf_counter() - start) * 1000
+            return fallback(data, "AI unavailable", elapsed)
         future.cancel()
 
         elapsed = (time.perf_counter() - start) * 1000

@@ -1,0 +1,8 @@
+split,records,actual_no_shows,false_positives,false_negatives
+Fold 1,17427,3278,1264,2593
+Fold 2,15639,2521,1003,2086
+Fold 3,11406,1286,225,1161
+Fold 4,1564,52,5,52
+Walk-forward pooled,46036,7137,2497,5892
+Final holdout,22965,2718,569,2420
+Combined (no overlap),69001,9855,3066,8312

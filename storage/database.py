@@ -55,62 +55,80 @@ def initialize_database():
         """)
 
 
+def save_booking(data, result):
+    from core.validation import validate_input
+
+    safe_data = validate_input(data)
+    with closing(connect_db()) as conn, conn:
+        appointment_id = _insert_appointment(conn, safe_data)
+        score_id = _insert_assessment(conn, appointment_id, result)
+    return appointment_id, score_id
+
+
 def save_appointment(data):
     from core.validation import validate_input
 
     safe_data = validate_input(data)
     with closing(connect_db()) as conn, conn:
-        cursor = conn.execute(
-            "INSERT INTO appointments (status) VALUES (?)", ("BOOKED",)
-        )
-        appointment_id = cursor.lastrowid
-        conn.execute(
-            """INSERT INTO noshow_feature_snapshot (appointment_id, features)
-                        VALUES (?, ?)""",
-            (appointment_id, json.dumps(safe_data)),
-        )
+        return _insert_appointment(conn, safe_data)
+
+
+def _insert_appointment(conn, safe_data):
+    cursor = conn.execute(
+        "INSERT INTO appointments (status) VALUES (?)", ("BOOKED",)
+    )
+    appointment_id = cursor.lastrowid
+    conn.execute(
+        """INSERT INTO noshow_feature_snapshot (appointment_id, features)
+                    VALUES (?, ?)""",
+        (appointment_id, json.dumps(safe_data)),
+    )
     return appointment_id
 
 
 def save_assessment(appointment_id, result):
     with closing(connect_db()) as conn, conn:
-        cursor = conn.execute(
-            """INSERT INTO noshow_risk_score
-            (appointment_id, probability, risk_level, confidence, source,
-             model_version, human_review, recommendation)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                appointment_id,
-                result.get("probability"),
-                result["risk_level"],
-                result["confidence"],
-                result["source"],
-                result.get("model_version"),
-                int(result["human_review"]),
-                result["recommendation"],
-            ),
-        )
-        score_id = cursor.lastrowid
-        candidate = result.get("ai_candidate") or result
-        safe_output = {
-            "probability": candidate.get("probability"),
-            "risk_level": candidate.get("risk_level"),
-            "final_source": result["source"],
-        }
-        conn.execute(
-            """INSERT INTO noshow_inference_log
-            (appointment_id, event, output, confidence, model_version, latency_ms, fallback_reason)
-            VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (
-                appointment_id,
-                result["source"],
-                json.dumps(safe_output),
-                candidate.get("confidence"),
-                candidate.get("model_version"),
-                result["latency_ms"],
-                result.get("fallback_reason"),
-            ),
-        )
+        return _insert_assessment(conn, appointment_id, result)
+
+
+def _insert_assessment(conn, appointment_id, result):
+    cursor = conn.execute(
+        """INSERT INTO noshow_risk_score
+        (appointment_id, probability, risk_level, confidence, source,
+         model_version, human_review, recommendation)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            appointment_id,
+            result.get("probability"),
+            result["risk_level"],
+            result["confidence"],
+            result["source"],
+            result.get("model_version"),
+            int(result["human_review"]),
+            result["recommendation"],
+        ),
+    )
+    score_id = cursor.lastrowid
+    candidate = result.get("ai_candidate") or result
+    safe_output = {
+        "probability": candidate.get("probability"),
+        "risk_level": candidate.get("risk_level"),
+        "final_source": result["source"],
+    }
+    conn.execute(
+        """INSERT INTO noshow_inference_log
+        (appointment_id, event, output, confidence, model_version, latency_ms, fallback_reason)
+        VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (
+            appointment_id,
+            result["source"],
+            json.dumps(safe_output),
+            candidate.get("confidence"),
+            candidate.get("model_version"),
+            result["latency_ms"],
+            result.get("fallback_reason"),
+        ),
+    )
     return score_id
 
 
