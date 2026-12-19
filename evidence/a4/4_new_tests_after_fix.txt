@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: .
+plugins: playwright-0.10.0, cov-7.1.0
+collecting ... collected 15 items
+
+tests/test_a4_policy.py::test_TC_40_new_cutoffs_are_inclusive[0.149999-LOW] PASSED [  6%]
+tests/test_a4_policy.py::test_TC_40_new_cutoffs_are_inclusive[0.15-MEDIUM] PASSED [ 13%]
+tests/test_a4_policy.py::test_TC_40_new_cutoffs_are_inclusive[0.249999-MEDIUM] PASSED [ 20%]
+tests/test_a4_policy.py::test_TC_40_new_cutoffs_are_inclusive[0.25-HIGH] PASSED [ 26%]
+tests/test_a4_policy.py::test_TC_41_numeric_text_input_is_rejected_without_writes PASSED [ 33%]
+tests/test_a4_policy.py::test_TC_42_malformed_ai_output_is_reported_as_invalid[None] PASSED [ 40%]
+tests/test_a4_policy.py::test_TC_42_malformed_ai_output_is_reported_as_invalid[output1] PASSED [ 46%]
+tests/test_a4_policy.py::test_TC_42_malformed_ai_output_is_reported_as_invalid[0.30] PASSED [ 53%]
+tests/test_a4_policy.py::test_TC_42_malformed_ai_output_is_reported_as_invalid[output3] PASSED [ 60%]
+tests/test_a4_policy.py::test_TC_43_slow_ai_uses_rule_fallback PASSED    [ 66%]
+tests/test_a4_policy.py::test_TC_44_risk_below_old_cutoff_is_now_high PASSED [ 73%]
+tests/test_a4_policy.py::test_TC_45_review_margin_follows_new_high_cutoff[0.2199-AI] PASSED [ 80%]
+tests/test_a4_policy.py::test_TC_45_review_margin_follows_new_high_cutoff[0.22-RULE] PASSED [ 86%]
+tests/test_a4_policy.py::test_TC_45_review_margin_follows_new_high_cutoff[0.28-RULE] PASSED [ 93%]
+tests/test_a4_policy.py::test_TC_45_review_margin_follows_new_high_cutoff[0.2801-AI] PASSED [100%]
+
+============================== 15 passed in 0.17s ==============================

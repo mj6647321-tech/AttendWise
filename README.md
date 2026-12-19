@@ -109,3 +109,17 @@ Only demonstration data should be entered.
 The prototype uses a simplified Flask and SQLite
 architecture instead of the production PHP and
 MySQL architecture proposed in earlier assignments.
+
+## Assignment 4 Evaluation
+
+Compares V0 (rules), V1 (tag a3-final) and V2 (tag a4-final) on 30 new cases.
+Needs data/KaggleV2-May-2016.csv and a full Git clone, because V1 is read from Git history.
+
+    python -m pip install pytest-playwright
+    python -m playwright install chromium
+    python -m pytest tests -v
+    python -m evaluation.a4.make_test_set
+    python -m evaluation.a4.compare --large
+
+Plan and pass rule: evaluation/a4/CRITERIA.md
+Results: evaluation/a4/results/ (results.csv and summary.md)

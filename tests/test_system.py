@@ -92,12 +92,12 @@ def test_ST_03_invalid_input_is_blocked_and_server_errors_are_displayed(
 
 
 def test_ST_04_displays_risk_assessment_details(page, dashboard_url, ai_result):
-    ai_result["probability"] = 0.25
+    ai_result["probability"] = 0.20
     open_dashboard(page, dashboard_url)
     book_appointment(page, dashboard_url)
     expect(page.locator("#risk")).to_have_text("MEDIUM")
     expect(page.locator("#risk")).to_have_class("risk MEDIUM")
-    expect(page.locator("#probability")).to_have_text("25.00%")
+    expect(page.locator("#probability")).to_have_text("20.00%")
     expect(page.locator("#source")).to_have_text("AI")
     expect(page.locator("#confidence")).to_have_text("MEDIUM")
     expect(page.locator("#version")).to_have_text("1.0")

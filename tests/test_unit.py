@@ -62,17 +62,17 @@ def test_UT_08_rejects_other_invalid_values(appointment, field, value, message):
         validate_input({**appointment, field: value})
 
 
-@pytest.mark.parametrize("probability", [0, 0.199999])
+@pytest.mark.parametrize("probability", [0, 0.149999])
 def test_UT_09_classifies_low_risk(probability):
     assert get_risk_level(probability) == "LOW"
 
 
-@pytest.mark.parametrize("probability", [0.20, 0.349999])
+@pytest.mark.parametrize("probability", [0.15, 0.249999])
 def test_UT_10_classifies_medium_risk(probability):
     assert get_risk_level(probability) == "MEDIUM"
 
 
-@pytest.mark.parametrize("probability", [0.35, 1])
+@pytest.mark.parametrize("probability", [0.25, 1])
 def test_UT_11_classifies_high_risk(probability):
     assert get_risk_level(probability) == "HIGH"
 

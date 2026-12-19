@@ -58,6 +58,9 @@ def validate_input(data):
 
 def validate_output(result):
 
+    if not isinstance(result, dict):
+        raise ValueError("AI output must be a dictionary")
+
     probability = result.get("probability")
 
     if type(probability) not in (int, float):

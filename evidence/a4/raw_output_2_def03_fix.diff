@@ -1,0 +1,14 @@
+diff --git a/core/validation.py b/core/validation.py
+index 61eac2e..9624f31 100644
+--- a/core/validation.py
++++ b/core/validation.py
+@@ -58,6 +58,9 @@ def validate_input(data):
+ 
+ def validate_output(result):
+ 
++    if not isinstance(result, dict):
++        raise ValueError("AI output must be a dictionary")
++
+     probability = result.get("probability")
+ 
+     if type(probability) not in (int, float):

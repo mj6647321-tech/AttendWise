@@ -44,8 +44,8 @@ def test_AI_03_real_prediction_follows_risk_and_confidence_thresholds(
 ):
     data = {**appointment, **overrides}
     probability = trained_adapter.predict(data)["probability"]
-    expected_risk = "HIGH" if probability >= 0.35 else "MEDIUM" if probability >= 0.20 else "LOW"
-    distance = round(min(abs(probability - 0.20), abs(probability - 0.35)), 10)
+    expected_risk = "HIGH" if probability >= 0.25 else "MEDIUM" if probability >= 0.15 else "LOW"
+    distance = round(min(abs(probability - 0.15), abs(probability - 0.25)), 10)
 
     result = service.assess_appointment(data, adapter=trained_adapter)
     assessment = result["ai_candidate"] if distance <= 0.03 else result
@@ -66,7 +66,7 @@ def test_AI_03_real_prediction_follows_risk_and_confidence_thresholds(
 
 
 @pytest.mark.parametrize(("probability", "expected"), [
-    (0.199999, "LOW"), (0.20, "MEDIUM"), (0.349999, "MEDIUM"), (0.35, "HIGH"),
+    (0.149999, "LOW"), (0.15, "MEDIUM"), (0.249999, "MEDIUM"), (0.25, "HIGH"),
 ])
 def test_AI_03_policy_has_inclusive_risk_cutoffs(probability, expected):
     # Exact cutoffs are a policy contract, independent of the model's discrete outputs.

@@ -102,8 +102,8 @@ def test_IT_05_feature_preparation_uses_only_prior_visits_per_patient(monkeypatc
 
 
 @pytest.mark.parametrize(("probability", "risk", "confidence", "recommendation"), [
-    (0.10, "LOW", "HIGH", "Standard reminder"),
-    (0.25, "MEDIUM", "MEDIUM", "Suggest additional reminder"),
+    (0.05, "LOW", "HIGH", "Standard reminder"),
+    (0.20, "MEDIUM", "MEDIUM", "Suggest additional reminder"),
     (0.72, "HIGH", "HIGH", "Suggest phone confirmation"),
 ])
 def test_IT_06_applies_business_rules_to_ai_assessment(

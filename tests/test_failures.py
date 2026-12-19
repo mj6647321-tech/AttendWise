@@ -127,7 +127,7 @@ def test_FI_04_unexpected_inference_exception_falls_back(appointment, mock_ai):
 def test_FI_05_low_confidence_preserves_candidate_and_logs_fallback(
     client, appointment, ai_result, mock_ai
 ):
-    ai_result["probability"] = 0.20
+    ai_result["probability"] = 0.15
     response = client.post("/api/predict", json=appointment)
     assert response.status_code == 200
     result = response.get_json()
